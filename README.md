@@ -78,6 +78,7 @@ flowchart TB
 | `assets/architecture.svg` | The animated diagram at the top of this page |
 | `docs/evals.md` | How to run every evaluation and read the results |
 | `docs/troubleshooting.md` | Free Edition limits and the errors we hit, with fixes |
+| `docs/debugging/` | **Debugging guide:** how to tell an agent or RAG system is wrong, read traces, score it, and fix it step by step, with diagrams |
 
 ---
 
@@ -280,6 +281,8 @@ See [`docs/evals.md`](docs/evals.md) for the full walk-through. Three layers, fr
 1. **Genie Benchmarks** (UI): each agent's Benchmarks tab, **Run all**, read the pass rate. Target: the RAG Policy and Bakehouse agents pass all of theirs.
 2. **Notebook 03:** open it, attach serverless compute, **Run all**. Scores retrieval (does the right PDF come back?) and answer quality over 15 questions. Upload all three PDFs and run the job first.
 3. **Notebook 04:** fill its three widgets (`space_id`, `bakehouse_agent_id`, `docs_agent_id`; each is the last part of the agent's URL), then **Run all**. Scores the Supervisor end to end over 13 questions.
+
+**Something scored badly or answered wrong?** Follow the [debugging guide](docs/debugging/Debugging-Agents-and-RAG-on-Databricks.md): traces, judges, a fix for each layer, and interview questions.
 
 Results land under **Experiments** (left sidebar) → `policy_agent_evals` and `supervisor_agent_evals`.
 
