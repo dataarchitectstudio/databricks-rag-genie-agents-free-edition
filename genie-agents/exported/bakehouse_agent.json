@@ -1,0 +1,621 @@
+{
+  "title": "Bakehouse Media and Sales Data Overview",
+  "description": "This Agent provides an integrated overview of Bakehouse franchise sales, customer reviews, transaction details, and supplier information to support business analytics and data-driven decision-making.  \n\n**Capabilities:**  \n- Analyze sales performance by franchise, product, customer demographics, and payment methods  \n- Review and segment customer feedback to identify satisfaction trends and operational insights  \n- Track suppliers, ingredients, and franchise locations to optimize supply chains  \n- Explore transaction patterns and customer purchasing behaviors over time  \n- Build, test, and apply machine learning models for forecasting sales and predicting customer preferences  \n\n**Limitations:**  \n- Does not include detailed product inventory or expense data  \n- Lacks real-time, external market or competitor benchmarks  \n- Analysis is based on synthetically generated data, not real-world business records",
+  "config": {
+    "version": 2,
+    "config": {
+      "sample_questions": [
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700040",
+          "question": [
+            "What are the top 5 best-selling products by revenue?"
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700041",
+          "question": [
+            "What is the total revenue by franchise city?"
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700042",
+          "question": [
+            "Which franchise received the most reviews, and what do customers say about it?"
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700043",
+          "question": [
+            "What is the average transaction value by payment method?"
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700044",
+          "question": [
+            "Which franchises have no supplier record?"
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700045",
+          "question": [
+            "How does the customer gender distribution vary by continent?"
+          ]
+        }
+      ]
+    },
+    "data_sources": {
+      "tables": [
+        {
+          "identifier": "samples.bakehouse.media_customer_reviews",
+          "description": [
+            "Full-text customer reviews of Bakehouse franchises (204 reviews written May 20-31, 2024, covering all 48 franchises). One row is one complete review; new_id is the unique review ID. Ratings appear embedded in the review text (for example '4.5/5 stars') - there is no numeric rating column. Use this table to count reviews and for actual review dates."
+          ],
+          "column_configs": [
+            {
+              "column_name": "franchiseID",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "new_id",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "review",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "review_date",
+              "enable_format_assistance": true
+            }
+          ]
+        },
+        {
+          "identifier": "samples.bakehouse.media_gold_reviews_chunked",
+          "description": [
+            "Searchable text chunks derived from the customer reviews (196 chunks). Use this table only to search review text by keyword. Never count chunk rows as reviews - count reviews in media_customer_reviews instead. The review_date here is a chunking/ingestion timestamp (all June 3, 2024), not the real review date. review_uri is a table-level storage path identical for every chunk - it is not a per-review key."
+          ],
+          "column_configs": [
+            {
+              "column_name": "chunk_id",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "chunked_text",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "franchiseID",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "review_date",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "review_uri",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            }
+          ]
+        },
+        {
+          "identifier": "samples.bakehouse.sales_customers",
+          "description": [
+            "The 300 Bakehouse customers with names, contact details, and demographics (gender stored lowercase as 'female' or 'male'; plus city, state, country, continent). Linked to transactions by customerID - every transaction has a matching customer."
+          ],
+          "column_configs": [
+            {
+              "column_name": "address",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "city",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "continent",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "country",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "customerID",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "email_address",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "first_name",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "gender",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "last_name",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "phone_number",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "postal_zip_code",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "state",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            }
+          ]
+        },
+        {
+          "identifier": "samples.bakehouse.sales_franchises",
+          "description": [
+            "The 48 Bakehouse franchise locations with name, city, district (neighborhood-level, for example Mission in San Francisco), country, size category (S/M/L/XL/XXL), geo coordinates, and one assigned supplierID. All 48 franchises have sales transactions. Many franchises reference supplierIDs that have no record in sales_suppliers - missing supplier details is a known data gap."
+          ],
+          "column_configs": [
+            {
+              "column_name": "city",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "country",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "district",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "franchiseID",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "latitude",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "longitude",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "name",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "size",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "supplierID",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "zipcode",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            }
+          ]
+        },
+        {
+          "identifier": "samples.bakehouse.sales_suppliers",
+          "description": [
+            "Ingredient suppliers (27 recorded). Each supplies one ingredient (for example cacao, vanilla, cane sugar) and serves exactly one franchise. The approved flag uses the strings 'Y' and 'N' - not booleans - and all recorded suppliers are currently approved."
+          ],
+          "column_configs": [
+            {
+              "column_name": "approved",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "city",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "continent",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "district",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "ingredient",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "latitude",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "longitude",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "name",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "size",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "supplierID",
+              "enable_format_assistance": true
+            }
+          ]
+        },
+        {
+          "identifier": "samples.bakehouse.sales_transactions",
+          "description": [
+            "Point-of-sale transactions for Bakehouse franchises (3,333 rows covering May 1-17, 2024 only). One row is one transaction of a single product; transactionID is unique. Prices are stored as whole US dollars (no cents) and totalPrice is the extended amount for the row. paymentMethod values are lowercase: amex, mastercard, visa. Only six distinct products exist (for example Outback Oatmeal, Austin Almond Biscotti, Pearly Pies). All 48 franchises and all 300 customers appear in this table."
+          ],
+          "column_configs": [
+            {
+              "column_name": "cardNumber",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "customerID",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "dateTime",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "franchiseID",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "paymentMethod",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "product",
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "quantity",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "totalPrice",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "transactionID",
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "unitPrice",
+              "enable_format_assistance": true
+            }
+          ]
+        }
+      ]
+    },
+    "instructions": {
+      "text_instructions": [
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700100",
+          "content": [
+            "Bakehouse is a cookie and pastry franchise chain. This data covers franchise point-of-sale transactions, customers, ingredient suppliers, franchise locations, and customer reviews. All data is synthetic sample data.\n",
+            "\n",
+            "Business definitions:\n",
+            "- Revenue means the Total Revenue measure. All prices and revenue are stored in whole US dollars with no cents.\n",
+            "- Each transaction is a single product purchase at a single franchise. Units sold means the Total Units Sold measure.\n",
+            "- Bakehouse sells six products (cookies and mini pies, for example Outback Oatmeal, Austin Almond Biscotti, Pearly Pies). Match products by their exact names.\n",
+            "- A franchise district is a neighborhood within its city (for example Mission in San Francisco), not a state or region. Franchise size is a category from S to XXL.\n",
+            "\n",
+            "Data coverage windows:\n",
+            "- Sales transactions exist only for May 1-17, 2024. Reviews were written May 20-31, 2024. The two periods do not overlap; do not compare sales and review activity for the same days.\n",
+            "- Use the full Reviews table for real review dates. In the chunked reviews table, review_date is a processing timestamp (June 3, 2024) and is never the actual review date.\n",
+            "\n",
+            "Reviews and ratings:\n",
+            "- Count reviews with the Review Count measure on the full Reviews table. Never count rows of the chunked reviews table as reviews; that table is only for searching review text.\n",
+            "- Ratings are embedded in the review text (for example '4.5/5 stars'). There is no numeric rating column; interpret sentiment and ratings from the text itself.\n",
+            "\n",
+            "Suppliers:\n",
+            "- Each franchise has one assigned supplier, but many franchises reference suppliers that have no record in the Suppliers table. Missing supplier details is a known data gap, not a join error.\n",
+            "- All recorded suppliers are approved. Use the Approved Suppliers Only filter for supplier approval status; the flag uses the strings 'Y' and 'N', not booleans.\n",
+            "\n",
+            "Value encodings:\n",
+            "- Payment methods are lowercase strings: amex, mastercard, visa.\n",
+            "- Customer gender is lowercase: female, male."
+          ]
+        }
+      ],
+      "example_question_sqls": [
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700030",
+          "question": [
+            "What is the total revenue by franchise city?"
+          ],
+          "sql": [
+            "SELECT f.city, SUM(t.totalPrice) AS total_revenue\n",
+            "FROM samples.bakehouse.sales_transactions t\n",
+            "JOIN samples.bakehouse.sales_franchises f ON t.franchiseID = f.franchiseID\n",
+            "GROUP BY f.city\n",
+            "ORDER BY total_revenue DESC"
+          ],
+          "usage_guidance": [
+            "Pattern for revenue broken down by a franchise attribute: join transactions to franchises, group by the attribute, and use the Total Revenue measure."
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700031",
+          "question": [
+            "Which products generated the most revenue?"
+          ],
+          "sql": [
+            "SELECT product, SUM(totalPrice) AS total_revenue\n",
+            "FROM samples.bakehouse.sales_transactions\n",
+            "GROUP BY product\n",
+            "ORDER BY total_revenue DESC"
+          ],
+          "usage_guidance": [
+            "Product-level analysis needs no join; products live directly on the transactions table. Match product names exactly."
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700032",
+          "question": [
+            "Which franchises received the most reviews?"
+          ],
+          "sql": [
+            "SELECT f.name, f.city, COUNT(DISTINCT r.new_id) AS review_count\n",
+            "FROM samples.bakehouse.media_customer_reviews r\n",
+            "JOIN samples.bakehouse.sales_franchises f ON r.franchiseID = f.franchiseID\n",
+            "GROUP BY f.name, f.city\n",
+            "ORDER BY review_count DESC"
+          ],
+          "usage_guidance": [
+            "Pattern for review counts: use the full Reviews table with the Review Count measure, joined to franchises for names and locations. Never count chunked-review rows as reviews."
+          ]
+        }
+      ],
+      "join_specs": [
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700001",
+          "left": {
+            "identifier": "samples.bakehouse.sales_transactions",
+            "alias": "t"
+          },
+          "right": {
+            "identifier": "samples.bakehouse.sales_franchises",
+            "alias": "f"
+          },
+          "sql": [
+            "t.franchiseID = f.franchiseID",
+            "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+          ],
+          "comment": [
+            "Link transactions to their franchise location"
+          ],
+          "instruction": [
+            "Many transactions per franchise. Every transaction has a matching franchise. Use this join to break sales down by franchise name, city, district, country, or size."
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700002",
+          "left": {
+            "identifier": "samples.bakehouse.sales_transactions",
+            "alias": "t"
+          },
+          "right": {
+            "identifier": "samples.bakehouse.sales_customers",
+            "alias": "c"
+          },
+          "sql": [
+            "t.customerID = c.customerID",
+            "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+          ],
+          "comment": [
+            "Link transactions to the purchasing customer"
+          ],
+          "instruction": [
+            "Many transactions per customer. Every transaction has a matching customer. Use this join to analyze sales by customer demographics such as gender, city, country, or continent."
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700003",
+          "left": {
+            "identifier": "samples.bakehouse.sales_franchises",
+            "alias": "f"
+          },
+          "right": {
+            "identifier": "samples.bakehouse.sales_suppliers",
+            "alias": "s"
+          },
+          "sql": [
+            "f.supplierID = s.supplierID",
+            "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+          ],
+          "comment": [
+            "Link a franchise to its assigned ingredient supplier"
+          ],
+          "instruction": [
+            "Always use a LEFT JOIN from franchises to suppliers: many franchises reference supplierIDs that have no record in the suppliers table, so an inner join silently drops those franchises. Each matched supplier serves exactly one franchise."
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700004",
+          "left": {
+            "identifier": "samples.bakehouse.media_customer_reviews",
+            "alias": "r"
+          },
+          "right": {
+            "identifier": "samples.bakehouse.sales_franchises",
+            "alias": "f"
+          },
+          "sql": [
+            "r.franchiseID = f.franchiseID",
+            "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+          ],
+          "comment": [
+            "Link a review to the franchise it reviews"
+          ],
+          "instruction": [
+            "Many reviews per franchise. Every review has a matching franchise. Use this join to attribute review counts or review text to franchise names and locations."
+          ]
+        },
+        {
+          "id": "01f1fbe7d50f1829bb96aaa81c700005",
+          "left": {
+            "identifier": "samples.bakehouse.media_gold_reviews_chunked",
+            "alias": "cr"
+          },
+          "right": {
+            "identifier": "samples.bakehouse.sales_franchises",
+            "alias": "f"
+          },
+          "sql": [
+            "cr.franchiseID = f.franchiseID",
+            "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+          ],
+          "comment": [
+            "Link a review text chunk to the franchise it reviews"
+          ],
+          "instruction": [
+            "Many chunks per franchise. Use this join when searching review text by franchise. Do not count chunks as reviews; count reviews in the full Reviews table instead."
+          ]
+        }
+      ],
+      "sql_snippets": {
+        "filters": [
+          {
+            "id": "01f1fbe7d50f1829bb96aaa81c700020",
+            "sql": [
+              "approved = 'Y'"
+            ],
+            "display_name": "Approved Suppliers Only",
+            "instruction": [
+              "Apply to the suppliers table only. The approval flag uses the strings 'Y' and 'N'; all recorded suppliers are currently approved."
+            ],
+            "synonyms": [
+              "approved suppliers",
+              "certified suppliers",
+              "approved vendors"
+            ]
+          }
+        ],
+        "measures": [
+          {
+            "id": "01f1fbe7d50f1829bb96aaa81c700010",
+            "alias": "total_revenue",
+            "sql": [
+              "SUM(totalPrice)"
+            ],
+            "display_name": "Total Revenue",
+            "instruction": [
+              "Total revenue in whole US dollars from sales_transactions. Use for any revenue, sales amount, or sales performance question."
+            ],
+            "synonyms": [
+              "revenue",
+              "sales amount",
+              "total sales",
+              "gross sales"
+            ]
+          },
+          {
+            "id": "01f1fbe7d50f1829bb96aaa81c700011",
+            "alias": "total_units",
+            "sql": [
+              "SUM(quantity)"
+            ],
+            "display_name": "Total Units Sold",
+            "instruction": [
+              "Total product units sold from sales_transactions. Use when the question asks about quantities or units rather than dollar amounts."
+            ],
+            "synonyms": [
+              "units sold",
+              "items sold",
+              "volume"
+            ]
+          },
+          {
+            "id": "01f1fbe7d50f1829bb96aaa81c700012",
+            "alias": "transaction_count",
+            "sql": [
+              "COUNT(DISTINCT transactionID)"
+            ],
+            "display_name": "Transaction Count",
+            "instruction": [
+              "Counts transactions in sales_transactions. Each transactionID is unique, so each row is one transaction."
+            ],
+            "synonyms": [
+              "number of transactions",
+              "transaction count",
+              "number of purchases",
+              "order count"
+            ]
+          },
+          {
+            "id": "01f1fbe7d50f1829bb96aaa81c700013",
+            "alias": "avg_transaction_value",
+            "sql": [
+              "AVG(totalPrice)"
+            ],
+            "display_name": "Average Transaction Value",
+            "instruction": [
+              "Average amount per transaction in whole US dollars. Use for basket-size or spend-per-visit questions about money; for average units per transaction, average the quantity column instead."
+            ],
+            "synonyms": [
+              "average basket value",
+              "average order value",
+              "average spend per transaction"
+            ]
+          },
+          {
+            "id": "01f1fbe7d50f1829bb96aaa81c700014",
+            "alias": "review_count",
+            "sql": [
+              "COUNT(DISTINCT new_id)"
+            ],
+            "display_name": "Review Count",
+            "instruction": [
+              "Counts reviews in media_customer_reviews, where each row is one complete review. Never count rows of the chunked reviews table as reviews."
+            ],
+            "synonyms": [
+              "number of reviews",
+              "review volume"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

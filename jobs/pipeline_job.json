@@ -1,0 +1,14 @@
+{
+  "name": "rag_pdf_demo_pipeline",
+  "tasks": [
+    {
+      "task_key": "01_ingest_and_parse_pdfs",
+      "notebook_task": { "notebook_path": "/Workspace/Users/<your-email>/rag_pdf_demo/01_ingest_and_parse_pdfs" }
+    },
+    {
+      "task_key": "02_chunk_embed_and_index",
+      "depends_on": [ { "task_key": "01_ingest_and_parse_pdfs" } ],
+      "notebook_task": { "notebook_path": "/Workspace/Users/<your-email>/rag_pdf_demo/02_chunk_embed_vector_index" }
+    }
+  ]
+}

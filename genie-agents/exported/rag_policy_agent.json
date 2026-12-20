@@ -1,0 +1,146 @@
+{
+  "title": "RAG Demo Document Chunk Index Agent",
+  "description": "This Agent enables retrieval and analysis of segmented document content using a vector-based index for search and similarity comparison.\n\n**Capabilities:**\n- Identify and analyze document segments (chunks) by source, chunk index, and content.\n- Support advanced searches, including similarity or semantic queries, based on chunk-level vector embeddings.\n- Track and manage document changes through chunk-level indexing and delta sync.\n\n**Limitations:**\n- Does not provide full document context or reconstruction; analysis is limited to individual chunks.\n- Lacks metadata beyond source path and chunk information; no author, timestamp, or document type details.\n- Not designed for traditional structured data analysis like sales or transactional metrics.",
+  "config": {
+    "version": 2,
+    "config": {
+      "sample_questions": [
+        {
+          "id": "01f1fbe4a1b2c3d4e5f6a7b8c9d0e1f2",
+          "question": [
+            "What is the refund window for returns?"
+          ]
+        },
+        {
+          "id": "01f1fbe4b2c3d4e5f6a7b8c9d0e1f2a3",
+          "question": [
+            "How long does express shipping take and what does it cost?"
+          ]
+        },
+        {
+          "id": "01f1fbe4c3d4e5f6a7b8c9d0e1f2a3b4",
+          "question": [
+            "Which items cannot be returned?"
+          ]
+        },
+        {
+          "id": "01f1fbe4d4e5f6a7b8c9d0e1f2a3b4c5",
+          "question": [
+            "How many document chunks have been ingested, and from which files?"
+          ]
+        }
+      ]
+    },
+    "data_sources": {
+      "tables": [
+        {
+          "identifier": "workspace.rag_demo.doc_chunks",
+          "description": [
+            "Chunked text from ingested Northwind Retail policy PDFs (refund/returns and shipping policies). One row per document chunk; this table backs the Vector Search index queried by the search_doc_chunks function. Policy content lives in chunk_text, and each chunk belongs to a source PDF named in source_path."
+          ],
+          "column_configs": [
+            {
+              "column_name": "chunk_id",
+              "description": [
+                "Unique ID (hash) of the chunk. Also returned as chunk_id by the search_doc_chunks function."
+              ],
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "chunk_index",
+              "description": [
+                "0-based position of the chunk within its source document. Lower numbers appear earlier in the PDF."
+              ],
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "chunk_text",
+              "description": [
+                "Full text of the chunk. This is the policy content used to answer questions."
+              ],
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            },
+            {
+              "column_name": "ingested_at",
+              "description": [
+                "Timestamp (UTC) when the chunk was ingested."
+              ],
+              "enable_format_assistance": true
+            },
+            {
+              "column_name": "source_path",
+              "description": [
+                "Full path of the source PDF in the workspace volume, e.g. dbfs:/Volumes/workspace/rag_demo/docs/incoming/refund_policy.pdf. The file name identifies the policy (refund_policy, shipping_policy)."
+              ],
+              "enable_format_assistance": true,
+              "enable_entity_matching": true
+            }
+          ]
+        }
+      ]
+    },
+    "instructions": {
+      "text_instructions": [
+        {
+          "id": "01f1fbe4d0e2f3a4b5c6d7e8f9a0b1c2",
+          "content": [
+            "This agent answers questions about Northwind Retail policy documents (refund/returns and shipping). For any question about policy content, call the SQL function workspace.rag_demo.search_doc_chunks, passing the user's question as the query parameter: it performs semantic search over the ingested document chunks and returns the five most relevant chunks with a search_score, where a higher score means more relevant. Answer only from the returned chunk_text and name the source file from source_path; if nothing relevant is retrieved, say so. Use the attached table workspace.rag_demo.doc_chunks directly only for questions about the ingested documents themselves (for example, how many chunks exist or which files were ingested), not for finding policy content. chunk_index is the 0-based position of a chunk within its document."
+          ]
+        }
+      ],
+      "sql_functions": [
+        {
+          "id": "01f1fbe4ccb9129292de19b466bf0537",
+          "identifier": "workspace.rag_demo.search_doc_chunks"
+        }
+      ]
+    },
+    "benchmarks": {
+      "questions": [
+        {
+          "id": "01f1fbe4f6a7b8c9d0e1f2a3b4c5d6e7",
+          "question": [
+            "How long does express shipping take and what does it cost?"
+          ],
+          "answer": [
+            {
+              "format": "SQL",
+              "content": [
+                "SELECT chunk_text, source_path FROM workspace.rag_demo.search_doc_chunks('How long does express shipping take and what does it cost?') WHERE source_path LIKE '%shipping_policy.pdf'"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "01f1fbe4e5f6a7b8c9d0e1f2a3b4c5d6",
+          "question": [
+            "What is the refund window for returns?"
+          ],
+          "answer": [
+            {
+              "format": "SQL",
+              "content": [
+                "SELECT chunk_text, source_path FROM workspace.rag_demo.search_doc_chunks('What is the refund window for returns?') WHERE source_path LIKE '%refund_policy.pdf'"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "01f1fbe40a7b8c9d0e1f2a3b4c5d6e7f",
+          "question": [
+            "How many document chunks have been ingested, and from which files?"
+          ],
+          "answer": [
+            {
+              "format": "SQL",
+              "content": [
+                "SELECT source_path, COUNT(*) AS chunk_count FROM workspace.rag_demo.doc_chunks GROUP BY source_path"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
