@@ -1,0 +1,27 @@
+schema_version = 1
+
+[agent]
+framework = "langgraph"
+server = "agentbricks"
+deployment_name = "my-agent"
+
+[memory_store]
+name = "my-agent-ansvdk-memory"
+
+[session_store]
+name = "my-agent-ansvdk-sessions"
+
+[tracing]
+experiment_name = "/Shared/agentbricks_traces/my-agent-ansvdk"
+[[tools]]
+id = "web_search"
+auth = "user"
+source = {kind = "mcp", service = "system.ai.web_search"}
+[[tools]]
+id = "search_policy_documents"
+auth = "user"
+source = {kind = "uc_function", function = "workspace.rag_demo.search_doc_chunks"}
+[[tools]]
+id = "bakehouse_sales_data"
+auth = "user"
+source = {kind = "genie_agent", space_id = "01f1fbe7d50f1829bb96aaa81c7c0a7d"}
